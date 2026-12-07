@@ -455,3 +455,38 @@ def test_streamlit_gui_points_openai_compatible_users_to_ollama_models(tmp_path,
     assert not app.exception
     model_box = next(item for item in app.text_input if item.label == "openai_compatible model")
     assert "https://ollama.com/search" in model_box.help
+
+
+def test_streamlit_gui_prefills_options_for_a_newly_added_openai_compatible_provider(tmp_path, monkeypatch):
+    streamlit_testing = pytest.importorskip("streamlit.testing.v1")
+    project = scaffold_project(tmp_path / "new-provider-project")
+    monkeypatch.setenv("KLLM_GUI_PROJECT_DIR", str(project))
+    app_path = Path(__file__).parents[1] / "src" / "kellogg_llm_batch" / "gui_app.py"
+
+    app = streamlit_testing.AppTest.from_file(str(app_path), default_timeout=10).run()
+    app.multiselect[0].select("openai_compatible").run()
+
+    assert not app.exception
+    options_box = next(item for item in app.text_area if item.label == "openai_compatible options (JSON)")
+    assert json.loads(options_box.value) == {"reasoning_effort": "none"}
+    assert "reasoning_effort" in options_box.help
+
+
+def test_streamlit_gui_keeps_saved_openai_compatible_options(tmp_path, monkeypatch):
+    import yaml
+
+    streamlit_testing = pytest.importorskip("streamlit.testing.v1")
+    project = scaffold_project(tmp_path / "saved-options-project")
+    config_path = project / "project.yaml"
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config["providers"] = {
+        "openai_compatible": {"model": "llama3.1:8b", "base_url": "http://localhost:11434/v1", "options": {}}
+    }
+    config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
+    monkeypatch.setenv("KLLM_GUI_PROJECT_DIR", str(project))
+    app_path = Path(__file__).parents[1] / "src" / "kellogg_llm_batch" / "gui_app.py"
+
+    app = streamlit_testing.AppTest.from_file(str(app_path), default_timeout=10).run()
+
+    options_box = next(item for item in app.text_area if item.label == "openai_compatible options (JSON)")
+    assert json.loads(options_box.value) == {}  # a saved project is never rewritten behind the user's back

@@ -30,6 +30,15 @@ from kellogg_llm_batch.data import normalize_id
 from kellogg_llm_batch.prompts import load_context_file
 
 
+# Prefilled in the options box when openai_compatible is first added to a project. Turning thinking off
+# keeps thinking models (for example Qwen 3.x or Gemma 4) from using up the output budget before they answer.
+OPENAI_COMPATIBLE_DEFAULT_OPTIONS = {"reasoning_effort": "none"}
+OPENAI_COMPATIBLE_OPTIONS_HELP = (
+    "Provider-native request options as JSON. The project manages model, prompts, token limits, "
+    'and structured output separately. `"reasoning_effort": "none"` turns thinking off for thinking '
+    "models; remove it to let a model reason before it answers."
+)
+
 OPENAI_COMPATIBLE_MODEL_HELP = (
     "The model name your server expects. For Ollama this is a model tag such as `llama3.1:8b` or "
     "`qwen3.5:9b`; browse the available tags at [ollama.com/search](https://ollama.com/search)."
@@ -682,13 +691,19 @@ def _settings_and_save(draft: ProjectDraft) -> None:
                     help="Environment variable holding an API key, only if your server requires one.",
                 )
                 item["api_key_env_var"] = api_key_env_var or None
+            if name == "openai_compatible" and name not in existing:
+                default_options = OPENAI_COMPATIBLE_DEFAULT_OPTIONS  # only for a newly added provider
+            else:
+                default_options = item.get("options", {})
             options_json = st.text_area(
                 f"{name} options (JSON)",
-                value=json.dumps(item.get("options", {}), indent=2, ensure_ascii=False),
+                value=json.dumps(default_options, indent=2, ensure_ascii=False),
                 key=f"options_{name}",
                 height=140,
                 help=(
-                    "Provider-native request options. The project manages model, prompts, "
+                    OPENAI_COMPATIBLE_OPTIONS_HELP
+                    if name == "openai_compatible"
+                    else "Provider-native request options. The project manages model, prompts, "
                     "token limits, and structured output separately."
                 ),
             )
