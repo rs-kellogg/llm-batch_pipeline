@@ -453,8 +453,8 @@ def test_streamlit_gui_points_openai_compatible_users_to_ollama_models(tmp_path,
     app = streamlit_testing.AppTest.from_file(str(app_path), default_timeout=10).run()
 
     assert not app.exception
-    model_box = next(item for item in app.text_input if item.label == "openai_compatible model")
-    assert "https://ollama.com/search" in model_box.help
+    assert any("https://ollama.com/search" in caption.value for caption in app.caption)
+    assert not next(item for item in app.text_input if item.label == "openai_compatible model").help  # no tooltip duplicate
 
 
 def test_streamlit_gui_prefills_options_for_a_newly_added_openai_compatible_provider(tmp_path, monkeypatch):

@@ -675,9 +675,9 @@ def _settings_and_save(draft: ProjectDraft) -> None:
                 f"{name} model",
                 value=item.get("model", defaults[name]),
                 key=f"model_{name}",
-                help=OPENAI_COMPATIBLE_MODEL_HELP if name == "openai_compatible" else None,
             )
             if name == "openai_compatible":
+                st.caption(OPENAI_COMPATIBLE_MODEL_HELP)  # visible text, not a tooltip people have to hover for
                 item["base_url"] = st.text_input(
                     f"{name} base_url",
                     value=item.get("base_url", "http://localhost:11434/v1"),
