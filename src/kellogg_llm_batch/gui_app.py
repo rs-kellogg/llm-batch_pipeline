@@ -30,6 +30,12 @@ from kellogg_llm_batch.data import normalize_id
 from kellogg_llm_batch.prompts import load_context_file
 
 
+OPENAI_COMPATIBLE_MODEL_HELP = (
+    "The model name your server expects. For Ollama this is a model tag such as `llama3.1:8b` or "
+    "`qwen3.5:9b`; browse the available tags at [ollama.com/search](https://ollama.com/search)."
+)
+
+
 def _apply_app_styles() -> None:
     """Keep secondary instructions readable at the larger app scale."""
     st.markdown(
@@ -656,7 +662,12 @@ def _settings_and_save(draft: ProjectDraft) -> None:
         defaults = {"openai": "gpt-5.4-mini", "anthropic": "claude-haiku-4-5", "openai_compatible": "llama3.1:8b"}
         for name in selected:
             item = dict(existing.get(name, {}))
-            item["model"] = st.text_input(f"{name} model", value=item.get("model", defaults[name]), key=f"model_{name}")
+            item["model"] = st.text_input(
+                f"{name} model",
+                value=item.get("model", defaults[name]),
+                key=f"model_{name}",
+                help=OPENAI_COMPATIBLE_MODEL_HELP if name == "openai_compatible" else None,
+            )
             if name == "openai_compatible":
                 item["base_url"] = st.text_input(
                     f"{name} base_url",

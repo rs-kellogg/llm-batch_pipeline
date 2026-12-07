@@ -436,3 +436,22 @@ def test_streamlit_gui_reopens_saves_and_validates(example_config, tmp_path, mon
     messages = [message.value for message in app.success]
     assert any("Saved project files" in message for message in messages)
     assert any("Validation passed" in message for message in messages)
+
+
+def test_streamlit_gui_points_openai_compatible_users_to_ollama_models(tmp_path, monkeypatch):
+    import yaml
+
+    streamlit_testing = pytest.importorskip("streamlit.testing.v1")
+    project = scaffold_project(tmp_path / "local-model-project")
+    config_path = project / "project.yaml"
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config["providers"] = {"openai_compatible": {"model": "llama3.1:8b", "base_url": "http://localhost:11434/v1"}}
+    config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
+    monkeypatch.setenv("KLLM_GUI_PROJECT_DIR", str(project))
+    app_path = Path(__file__).parents[1] / "src" / "kellogg_llm_batch" / "gui_app.py"
+
+    app = streamlit_testing.AppTest.from_file(str(app_path), default_timeout=10).run()
+
+    assert not app.exception
+    model_box = next(item for item in app.text_input if item.label == "openai_compatible model")
+    assert "https://ollama.com/search" in model_box.help

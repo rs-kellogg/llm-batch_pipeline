@@ -212,6 +212,11 @@ provider requires two extra fields:
   does. If omitted, a non-secret placeholder key is sent, since the
   underlying SDK requires a non-empty string.
 
+The ``model`` is the name your server expects. For Ollama this is a model tag
+such as ``llama3.1:8b`` or ``qwen3.5:9b``; browse the available tags at
+`ollama.com/search <https://ollama.com/search>`_. Larger or newer models need
+an Ollama release that supports them.
+
 This provider only supports ``execution: sync`` (``prepare --execution
 sync``, or a ``--sample-size``/``--ids-file`` pilot, which defaults to sync
 automatically): neither Ollama nor vLLM expose an asynchronous batch-job API

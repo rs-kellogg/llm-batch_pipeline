@@ -226,6 +226,10 @@ Start a server with an OpenAI-compatible endpoint, for example:
    $ ollama pull llama3.1:8b
    # or: vllm serve meta-llama/Llama-3.1-8B-Instruct --port 8000
 
+Other Ollama models, with their tags and sizes, are listed at
+`ollama.com/search <https://ollama.com/search>`_; pull one and use its tag as
+``providers.openai_compatible.model``.
+
 Then add a ``providers.openai_compatible`` block to ``project.yaml`` — see
 :doc:`project_settings` for the full field reference — and prepare a run the
 same way as for ``openai``/``anthropic``:
